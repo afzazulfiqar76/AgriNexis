@@ -3,6 +3,7 @@ export const ROUTES = {
   SIGN_IN: 'Login',
   SIGN_UP: 'Signup',
   DASHBOARD: 'Dashboard',
+  FARM_ANALYTICS: 'FarmAnalytics',
   AI_DOCTOR: 'AiDoctor',
   IOT_SENSORS: 'IotSensors',
   COMMUNITY: 'Community',

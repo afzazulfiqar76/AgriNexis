@@ -5,6 +5,7 @@ import { publicHeaderOptions } from './publicScreenOptions'
 import { AppTabs } from './AppTabs'
 import { AdminDrawerNavigator } from './AdminDrawerNavigator'
 import { DashboardScreen } from '../screens/main/DashboardScreen'
+import { FarmAnalyticsScreen } from '../screens/main/FarmAnalyticsScreen'
 import { NotificationsScreen } from '../screens/main/NotificationsScreen'
 import { ContactScreen } from '../screens/public/ContactScreen'
 import { DocumentationScreen } from '../screens/public/DocumentationScreen'
@@ -25,6 +26,7 @@ export function AppStack() {
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="Tabs" component={AppTabs} />
       <Stack.Screen name={ROUTES.DASHBOARD} component={DashboardScreen} options={{ ...stackHeader, title: 'Dashboard' }} />
+      <Stack.Screen name={ROUTES.FARM_ANALYTICS} component={FarmAnalyticsScreen} options={{ ...stackHeader, title: 'Farm Analytics' }} />
       <Stack.Screen name={ROUTES.NOTIFICATIONS} component={NotificationsScreen} options={{ ...stackHeader, title: 'Notifications' }} />
       <Stack.Screen name={ROUTES.CONTACT} component={ContactScreen} options={{ ...publicHeaderOptions, title: 'Contact' }} />
       <Stack.Screen name={ROUTES.DOCUMENTATION} component={DocumentationScreen} options={{ ...publicHeaderOptions, title: 'Documentation' }} />

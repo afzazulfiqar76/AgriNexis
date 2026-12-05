@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
 import {
   AlertTriangle,
   Bell,
@@ -13,6 +13,7 @@ import {
   Wind,
 } from 'lucide-react-native'
 import { useAuth } from '../../context/AuthContext'
+import { FarmsProvider, useFarms } from '../../context/FarmsContext'
 import { AppButton } from '../../components/AppButton'
 import { AppCard } from '../../components/AppCard'
 import { DashboardStatCard } from '../../components/DashboardStatCard'
@@ -20,13 +21,11 @@ import { FarmCard } from '../../components/FarmCard'
 import { WelcomeBanner } from '../../components/WelcomeBanner'
 import { ScreenContainer } from '../../components/ScreenContainer'
 import { DASHBOARD_STATS } from '../../data/dashboardStats'
-import { URBAN_FARMS } from '../../data/urbanFarms'
 import { SMART_ALERTS } from '../../data/smartAlerts'
 import { WEATHER_FORECAST } from '../../data/weatherForecast'
 import { colors, fontFamily, typography } from '../../constants/theme'
 import { ROUTES } from '../../constants/routes'
 import { spacing, touchTarget } from '../../constants/spacing'
-import { showInfo } from '../../lib/toast'
 
 const STAT_ICONS = {
   sprout: Sprout,
@@ -53,10 +52,40 @@ const ALERT_COLORS = {
   info: { bg: '#f0f9ff', border: '#bae6fd', icon: '#0284c7' },
 }
 
-export function HomeScreen({ navigation }) {
+/** Welcome banner ki line, user ke asli farms ke hisaab se */
+function getSubtitle(summary) {
+  if (!summary || summary.active_farms === 0) {
+    return 'Add your first farm to start tracking its health.'
+  }
+  const health = summary.average_health
+  const mood = health >= 80 ? 'thriving' : health >= 50 ? 'doing fine' : 'need some care'
+  return `Your urban farms are ${mood} with ${health}% average health score`
+}
+
+/** Demo numbers ki jagah /api/farms/summary/ ke asli numbers (sirf do cards) */
+function applySummary(stat, summary) {
+  if (!summary) return stat
+  if (stat.id === 'active-farms') {
+    return { ...stat, value: String(summary.active_farms), footer: 'Your registered farms' }
+  }
+  if (stat.id === 'total-plants') {
+    const health = `${summary.average_health}/100`
+    return {
+      ...stat,
+      value: String(summary.total_plants),
+      footer: `Health: ${health}`,
+      footerHighlight: health,
+    }
+  }
+  return stat
+}
+
+function HomeContent({ navigation }) {
   const { user } = useAuth()
+  const { farms, summary, loading, error, reload, openAdd, openEdit } = useFarms()
   const parent = navigation.getParent()
   const firstName = user?.name?.split(' ')[0] ?? 'Farmer'
+  const stats = DASHBOARD_STATS.map((stat) => applySummary(stat, summary))
 
   return (
     <ScreenContainer>
@@ -77,12 +106,13 @@ export function HomeScreen({ navigation }) {
 
       <WelcomeBanner
         userName={firstName}
-        onAddFarm={() => showInfo('Add Farm coming soon')}
-        onViewAnalytics={() => parent?.navigate(ROUTES.DASHBOARD)}
+        subtitle={getSubtitle(summary)}
+        onAddFarm={openAdd}
+        onViewAnalytics={() => parent?.navigate(ROUTES.FARM_ANALYTICS)}
       />
 
       <View style={styles.statsGrid}>
-        {DASHBOARD_STATS.map((stat) => {
+        {stats.map((stat) => {
           const Icon = STAT_ICONS[stat.icon]
           return (
             <DashboardStatCard
@@ -104,12 +134,30 @@ export function HomeScreen({ navigation }) {
             title="Add Farm"
             variant="primary"
             style={styles.addBtn}
-            onPress={() => showInfo('Add Farm coming soon')}
+            onPress={openAdd}
           />
         </View>
-        {URBAN_FARMS.map((farm) => (
-          <FarmCard key={farm.id} {...farm} />
-        ))}
+        {loading ? (
+          <ActivityIndicator color={colors.primary} style={styles.loader} />
+        ) : error ? (
+          <View>
+            <Text style={styles.errorText}>{error}</Text>
+            <AppButton
+              title="Try again"
+              variant="secondary"
+              onPress={() => reload()}
+              style={styles.retryBtn}
+            />
+          </View>
+        ) : farms.length === 0 ? (
+          <Text style={styles.emptyText}>
+            You have no farms yet. Tap "Add Farm" to create your first one.
+          </Text>
+        ) : (
+          farms.map((farm) => (
+            <FarmCard key={farm.id} {...farm} onPress={() => openEdit(farm)} />
+          ))
+        )}
       </AppCard>
 
       <AppCard padding={spacing.md} style={styles.section}>
@@ -220,6 +268,10 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   addBtn: { paddingHorizontal: spacing.md, flexShrink: 0 },
+  loader: { paddingVertical: spacing.lg },
+  errorText: { fontSize: 13, fontFamily: fontFamily.medium, color: colors.danger, lineHeight: 19 },
+  retryBtn: { alignSelf: 'flex-start', marginTop: spacing.sm },
+  emptyText: { fontSize: 14, fontFamily: fontFamily.regular, color: colors.gray500, lineHeight: 20 },
   weatherMeta: {
     marginTop: spacing.xs,
     fontSize: 13,
@@ -274,3 +326,12 @@ const styles = StyleSheet.create({
   },
   dashLinkText: { fontSize: 15, fontFamily: fontFamily.semibold, color: colors.primary },
 })
+
+/** FarmsProvider yahan lagaya hai, taake banner, cards aur list ek hi farms data use karein */
+export function HomeScreen(props) {
+  return (
+    <FarmsProvider>
+      <HomeContent {...props} />
+    </FarmsProvider>
+  )
+}

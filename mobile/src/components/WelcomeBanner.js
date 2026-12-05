@@ -5,7 +5,14 @@ import { AppButton } from './AppButton'
 import { colors, fontFamily, shadows } from '../constants/theme'
 import { radius, spacing } from '../constants/spacing'
 
-export function WelcomeBanner({ userName = 'Farmer', onAddFarm, onViewAnalytics }) {
+const DEFAULT_SUBTITLE = 'Add your first farm to start tracking its health.'
+
+export function WelcomeBanner({
+  userName = 'Farmer',
+  subtitle = DEFAULT_SUBTITLE,
+  onAddFarm,
+  onViewAnalytics,
+}) {
   return (
     <LinearGradient
       colors={[colors.primary, colors.emerald700]}
@@ -19,9 +26,7 @@ export function WelcomeBanner({ userName = 'Farmer', onAddFarm, onViewAnalytics 
         <Text style={styles.title} numberOfLines={2}>
           Welcome back, {userName}!
         </Text>
-        <Text style={styles.sub}>
-          Your urban farms are thriving with 87% average health score
-        </Text>
+        <Text style={styles.sub}>{subtitle}</Text>
         <View style={styles.actions}>
           <AppButton
             variant="outline"
