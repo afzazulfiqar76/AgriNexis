@@ -127,6 +127,31 @@ curl http://localhost:8003/api/auth/me/ \
   -H "Authorization: Bearer <access_token>"
 ```
 
+## AI Doctor API
+
+All AI Doctor endpoints require the existing JWT Bearer access token. Prediction
+uploads use `multipart/form-data`; accepted image formats are JPG, JPEG, and PNG,
+up to 10 MB.
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/ai-doctor/predict/` | POST | Upload `image` and `selected_plant_name`; returns a prediction and matching disease information |
+| `/api/ai-doctor/history/` | GET | List the authenticated user's prediction history |
+| `/api/ai-doctor/history/<id>/` | GET | Retrieve one of the authenticated user's predictions |
+| `/api/ai-doctor/diseases/` | GET | List disease information available in the database |
+
+When no trained model adapter is configured, prediction returns HTTP 503 with
+`error_code: "MODEL_NOT_CONFIGURED"` and does not create a history record. No
+sample disease information is seeded; disease records can be maintained in
+Django admin.
+
+To connect a trained model, set `AI_DOCTOR_INFERENCE_SERVICE` to the dotted
+Python path of a class implementing
+`apps.ai_doctor.inference.PlantDiseaseInferenceService`. Its `predict(image,
+plant_name)` method must return an `InferenceResult` with a disease name and a
+confidence percentage from 0 to 100. The model runtime and trained weights are
+not included in this repository.
+
 ## Environment variables
 
 See `.env.example` for all keys. Never commit `.env` or real passwords.
@@ -138,6 +163,7 @@ See `.env.example` for all keys. Never commit `.env` or real passwords.
 | `CORS_ALLOW_ALL_ORIGINS` | `True` (default) allows any origin; set `False` and use `CORS_ALLOWED_ORIGINS` in production |
 | `CORS_ALLOWED_ORIGINS` | Comma-separated allowlist when `CORS_ALLOW_ALL_ORIGINS=False` |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_FULL_NAME` | `seed_admin` command |
+| `AI_DOCTOR_INFERENCE_SERVICE` | Optional dotted path to a trained-model inference adapter |
 
 ## Project layout
 
@@ -145,11 +171,10 @@ See `.env.example` for all keys. Never commit `.env` or real passwords.
 server/
 ├── apps/users/          # Custom User model (ADMIN, USER, MODERATOR)
 ├── apps/authentication/ # JWT register/login/logout/refresh/me
+├── apps/ai_doctor/      # Disease information, prediction history, inference API
 ├── core/settings/       # base, development, production
 └── requirements/
 ```
-
-Future modules (AI Doctor, IoT, Community) can be added under `apps/`.
 
 ## Frontend integration
 

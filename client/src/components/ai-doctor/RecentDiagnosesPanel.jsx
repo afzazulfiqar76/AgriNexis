@@ -1,8 +1,56 @@
+import { useCallback, useEffect, useState } from 'react'
 import { DiagnosisCard } from '@/components/ai-doctor/DiagnosisCard'
-import { RECENT_DIAGNOSES } from '@/constants/recentDiagnoses'
 import { InteractiveCard } from '@/components/ui/InteractiveCard'
+import { fetchPredictionHistory } from '@/services/aiDoctorApi'
 
-export function RecentDiagnosesPanel() {
+function formatDate(value) {
+  const date = new Date(value)
+  return Number.isNaN(date.getTime())
+    ? 'Date unavailable'
+    : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(date)
+}
+
+export function RecentDiagnosesPanel({ refreshKey = 0 }) {
+  const [diagnoses, setDiagnoses] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [errorMessage, setErrorMessage] = useState('')
+
+  const loadHistory = useCallback(async () => {
+    setIsLoading(true)
+    setErrorMessage('')
+    try {
+      setDiagnoses(await fetchPredictionHistory())
+    } catch (error) {
+      setErrorMessage(error.message || 'Unable to load diagnosis history.')
+    } finally {
+      setIsLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    let isCurrent = true
+
+    fetchPredictionHistory()
+      .then((history) => {
+        if (isCurrent) {
+          setDiagnoses(history)
+          setErrorMessage('')
+        }
+      })
+      .catch((error) => {
+        if (isCurrent) {
+          setErrorMessage(error.message || 'Unable to load diagnosis history.')
+        }
+      })
+      .finally(() => {
+        if (isCurrent) setIsLoading(false)
+      })
+
+    return () => {
+      isCurrent = false
+    }
+  }, [refreshKey])
+
   return (
     <InteractiveCard
       as="section"
@@ -16,21 +64,41 @@ export function RecentDiagnosesPanel() {
           Recent Diagnoses
         </h2>
         <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
-          {RECENT_DIAGNOSES.length} Total
+          {diagnoses.length} Total
         </span>
       </header>
 
       <div className="space-y-4">
-        {RECENT_DIAGNOSES.map((diagnosis) => (
-          <DiagnosisCard
-            key={diagnosis.id}
-            plantName={diagnosis.plantName}
-            condition={diagnosis.condition}
-            status={diagnosis.status}
-            date={diagnosis.date}
-            iconClassName={diagnosis.iconClassName}
-          />
-        ))}
+        {isLoading ? (
+          <p className="py-6 text-center text-sm text-gray-500">Loading diagnosis history...</p>
+        ) : errorMessage ? (
+          <div className="rounded-lg bg-amber-50 px-3 py-3 text-sm text-amber-800" role="alert">
+            <p>{errorMessage}</p>
+            <button
+              type="button"
+              onClick={loadHistory}
+              className="mt-2 font-semibold underline underline-offset-2"
+            >
+              Try again
+            </button>
+          </div>
+        ) : diagnoses.length === 0 ? (
+          <p className="py-6 text-center text-sm text-gray-500">
+            No diagnoses yet. Upload a plant image to get started.
+          </p>
+        ) : (
+          diagnoses.map((diagnosis) => (
+            <DiagnosisCard
+              key={diagnosis.id}
+              id={diagnosis.id}
+              plantName={diagnosis.selected_plant_name}
+              condition={diagnosis.predicted_disease}
+              status={diagnosis.status}
+              confidence={diagnosis.confidence_score}
+              date={formatDate(diagnosis.created_at)}
+            />
+          ))
+        )}
       </div>
     </InteractiveCard>
   )
