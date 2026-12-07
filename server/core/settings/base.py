@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     'apps.authentication',
     'apps.chatbot',
     'apps.farms',
+    'apps.community.apps.CommunityConfig',
 ]
 
 SUPPORT_EMAIL = os.getenv('SUPPORT_EMAIL', 'support@agrinexis.com')

@@ -1,6 +1,7 @@
 import {
   ACCESS_TOKEN_KEY,
   REFRESH_TOKEN_KEY,
+  AUTH_USER_KEY,
 } from '@/constants/authStorage'
 
 /** Set in client/.env — e.g. http://localhost:8003 */
@@ -48,11 +49,22 @@ async function refreshAccessToken() {
   return null
 }
 
+function notifySessionExpired() {
+  clearTokens()
+  localStorage.removeItem(AUTH_USER_KEY)
+  window.dispatchEvent(new Event('agrinexis:session-expired'))
+}
+
 export async function apiRequest(path, options = {}) {
   const { auth = true, retry = true, headers = {}, body, ...rest } = options
+  const isFormData = typeof FormData !== 'undefined' && body instanceof FormData
+  const requestBody =
+    body === undefined || isFormData || typeof body === 'string'
+      ? body
+      : JSON.stringify(body)
 
   const requestHeaders = {
-    'Content-Type': 'application/json',
+    ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
     ...headers,
   }
 
@@ -66,7 +78,7 @@ export async function apiRequest(path, options = {}) {
   let response = await fetch(`${API_BASE}${path}`, {
     ...rest,
     headers: requestHeaders,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body: requestBody,
   })
 
   if (response.status === 401 && auth && retry) {
@@ -76,8 +88,10 @@ export async function apiRequest(path, options = {}) {
       response = await fetch(`${API_BASE}${path}`, {
         ...rest,
         headers: requestHeaders,
-        body: body !== undefined ? JSON.stringify(body) : undefined,
+        body: requestBody,
       })
+    } else {
+      notifySessionExpired()
     }
   }
 

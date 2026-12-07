@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/Button'
 import { InputField } from '@/components/forms/InputField'
 import { PasswordField } from '@/components/forms/PasswordField'
 import { getLoginSuccessMessage } from '@/constants/authMessages'
+import { ADMIN_ROUTES } from '@/constants/adminRoutes'
+import { USER_ROLES } from '@/constants/auth'
 import { ROUTES } from '@/constants/routes'
 import { useAuth } from '@/contexts/AuthContext'
 import { showAuthApiError, showError, showSuccess } from '@/lib/toast'
@@ -53,7 +55,11 @@ export function SignInForm() {
 
     try {
       const mapped = await login(values.email.trim(), values.password)
-      navigate(resolvePostLoginPath(location), { replace: true })
+      const destination =
+        mapped.role === USER_ROLES.ADMIN
+          ? ADMIN_ROUTES.DASHBOARD
+          : resolvePostLoginPath(location)
+      navigate(destination, { replace: true })
       queueMicrotask(() => showSuccess(getLoginSuccessMessage(mapped)))
     } catch (err) {
       showAuthApiError(err)

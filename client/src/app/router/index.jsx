@@ -18,6 +18,7 @@ import { AiChatPage } from '@/pages/AiChatPage'
 import { ProtectedRoute } from '@/routes/ProtectedRoute'
 import { GuestRoute } from '@/routes/GuestRoute'
 import { AdminRoute } from '@/routes/AdminRoute'
+import { RootRoute } from '@/routes/RootRoute'
 import { AdminLayout } from '@/app/layouts/AdminLayout'
 import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage'
 import { AdminUsersPage } from '@/pages/admin/AdminUsersPage'
@@ -53,12 +54,16 @@ export const router = createBrowserRouter([
       },
       { path: ROUTES.AICHAT, element: <AiChatPage /> },
       {
+        path: ROUTES.HOME,
+        element: <RootRoute />,
+        children: [{ index: true, element: <HomePage /> }],
+      },
+      {
         element: <ProtectedRoute />,
         children: [
           {
             element: <MainLayout />,
             children: [
-              { index: true, element: <HomePage /> },
               { path: ROUTES.AI_DOCTOR, element: <AiDoctorPage /> },
               { path: ROUTES.IOT_SENSORS, element: <IotSensorsPage /> },
               { path: ROUTES.COMMUNITY, element: <CommunityPage /> },

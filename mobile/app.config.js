@@ -15,6 +15,7 @@ export default {
       supportsTablet: true,
     },
     android: {
+      package: 'com.agrinexis.mobile',
       usesCleartextTraffic: true,
       adaptiveIcon: {
         backgroundColor: '#00a36c',
@@ -28,7 +29,17 @@ export default {
       // Keep in sync with scripts/ports.config.mjs (Metro 8002, API 8003)
       metroPort: 8002,
       apiBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL ?? 'http://localhost:8003',
+      webBaseUrl: process.env.EXPO_PUBLIC_WEB_BASE_URL ?? '',
     },
-    plugins: ['expo-font'],
+    plugins: [
+      'expo-font',
+      [
+        'expo-image-picker',
+        {
+          photosPermission: 'Allow AgriNexis to select a community post image.',
+          cameraPermission: 'Allow AgriNexis to take a community post photo.',
+        },
+      ],
+    ],
   },
 }

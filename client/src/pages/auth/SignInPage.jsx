@@ -2,12 +2,12 @@ import { SignInCard } from '@/components/auth/SignInCard'
 import { AuthLayout } from '@/components/layout/AuthLayout'
 import { BrandPanel } from '@/components/layout/BrandPanel'
 
-export function SignInPage() {
+export function SignInPage({ adminMode = false }) {
   return (
     <AuthLayout
-      authPanelLabel="Sign in"
+      authPanelLabel={adminMode ? 'Admin sign in' : 'Sign in'}
       brandPanel={<BrandPanel />}
-      authPanel={<SignInCard />}
+      authPanel={<SignInCard adminMode={adminMode} />}
     />
   )
 }

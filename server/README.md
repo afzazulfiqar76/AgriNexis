@@ -127,6 +127,43 @@ curl http://localhost:8003/api/auth/me/ \
   -H "Authorization: Bearer <access_token>"
 ```
 
+## Community API
+
+Community endpoints use the same Django API as the web and Expo clients. All
+Community endpoints require a JWT bearer token. New posts are published
+immediately and appear in the authenticated Community feed. Posts are
+newest-first and paginated. Authors can edit or delete their own published
+posts; existing `ADMIN` and `MODERATOR` roles can review or remove content.
+Pending or hidden posts are not returned by the regular feed or post-detail
+endpoints; moderators and admins can access them through the moderation API.
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/community/posts/` | GET, POST | List visible posts or create a text/image post |
+| `/api/community/posts/<id>/` | GET, PATCH, DELETE | Read or manage an owned post |
+| `/api/community/posts/<id>/comments/` | GET, POST | List or add paginated comments |
+| `/api/community/posts/<post-id>/comments/<comment-id>/` | PATCH, DELETE | Edit or delete own comment; moderators/admins can moderate comments |
+| `/api/community/posts/<id>/like/` | POST, DELETE | Like or unlike a post |
+| `/api/community/posts/<id>/flag/` | POST | Flag a post for review |
+| `/api/community/challenge/active/` | GET | Read the active 500-liter challenge |
+| `/api/community/challenge/contributions/` | POST, PUT, PATCH | Create or replace the signed-in user's total liters |
+| `/api/community/leaderboard/` | GET | Rank challenge participants by contributed liters |
+| `/api/community/moderation/posts/` | GET | List posts for moderator/admin review |
+| `/api/community/moderation/posts/<id>/` | PATCH, DELETE | Approve, hide, or remove a post |
+
+Post images are uploaded as `multipart/form-data` using the `image` field. In
+development, uploaded media is served from Django's configured media root.
+Images must be valid JPEG, PNG, or WebP files no larger than 5 MB. Send
+`remove_image=true` when editing a post to remove its current image. Production
+deployments need a media-serving or object-storage configuration.
+
+The web and Expo Go Community screens use these same routes and JWT tokens. For
+a physical phone, set `EXPO_PUBLIC_API_BASE_URL` to the computer's LAN IPv4
+address, run `server/run_mobile_api.ps1`, and allow inbound TCP port 8003 through
+Windows Firewall if prompted. Development settings add the computer's local
+IPv4 addresses to `ALLOWED_HOSTS`, so API-returned absolute media URLs use the
+same reachable host as the API request.
+
 ## Environment variables
 
 See `.env.example` for all keys. Never commit `.env` or real passwords.
@@ -145,11 +182,12 @@ See `.env.example` for all keys. Never commit `.env` or real passwords.
 server/
 ├── apps/users/          # Custom User model (ADMIN, USER, MODERATOR)
 ├── apps/authentication/ # JWT register/login/logout/refresh/me
+├── apps/community/      # Community feed, moderation, challenge and leaderboard API
 ├── core/settings/       # base, development, production
 └── requirements/
 ```
 
-Future modules (AI Doctor, IoT, Community) can be added under `apps/`.
+Future modules such as AI Doctor and IoT can be added under `apps/`.
 
 ## Frontend integration
 
