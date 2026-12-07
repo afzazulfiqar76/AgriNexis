@@ -4,6 +4,7 @@ import { RootLayout } from '@/app/layouts/RootLayout'
 import { ROUTES } from '@/constants/routes'
 import { SignInPage } from '@/pages/auth/SignInPage'
 import { SignUpPage } from '@/pages/auth/SignUpPage'
+import { PasswordResetPage } from '@/pages/auth/PasswordResetPage'
 import { DashboardPage } from '@/pages/dashboard/DashboardPage'
 import { FarmAnalyticsPage } from '@/pages/dashboard/FarmAnalyticsPage'
 import { HomePage } from '@/pages/public/HomePage'
@@ -42,6 +43,8 @@ export const router = createBrowserRouter([
           { path: ROUTES.SIGN_UP, element: <SignUpPage /> },
         ],
       },
+      { path: ROUTES.FORGOT_PASSWORD, element: <PasswordResetPage /> },
+      { path: ROUTES.RESET_PASSWORD, element: <PasswordResetPage /> },
       {
         element: <MainLayout />,
         children: [

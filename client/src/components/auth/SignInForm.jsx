@@ -15,6 +15,7 @@ const initialValues = {
   password: '',
   rememberMe: false,
 }
+import { Link } from 'react-router-dom'
 
 function resolvePostLoginPath(location) {
   const from = location.state?.from?.pathname
@@ -103,12 +104,12 @@ export function SignInForm() {
           />
           <span className="text-sm text-gray-600">Remember me</span>
         </label>
-        <a
-          href="#"
+        <Link
+          to={ROUTES.FORGOT_PASSWORD}
           className="shrink-0 text-sm font-medium text-primary hover:underline"
         >
-          Forgot password?
-        </a>
+        Forgot password?
+        </Link>
       </div>
 
       <Button type="submit" className="h-12 w-full text-base" disabled={submitting}>
