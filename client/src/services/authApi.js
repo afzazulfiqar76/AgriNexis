@@ -95,3 +95,26 @@ export async function bootstrapSession() {
     return null
   }
 }
+export async function forgotPasswordRequest(email) {
+  const response = await apiRequest('/api/auth/forgot-password/', {
+    method: 'POST',
+    auth: false,
+    body: { email },
+  })
+
+  return parseJsonResponse(response)
+}
+
+export async function resetPasswordRequest({ uid, token, newPassword }) {
+  const response = await apiRequest('/api/auth/reset-password/', {
+    method: 'POST',
+    auth: false,
+    body: {
+      uid,
+      token,
+      new_password: newPassword,
+    },
+  })
+
+  return parseJsonResponse(response)
+}

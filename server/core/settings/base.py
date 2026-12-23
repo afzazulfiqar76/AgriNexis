@@ -37,10 +37,43 @@ INSTALLED_APPS = [
     'apps.authentication',
     'apps.chatbot',
     'apps.farms',
+
     'apps.community.apps.CommunityConfig',
+
+    'apps.ai_doctor',
+
 ]
 
+AI_DOCTOR_INFERENCE_SERVICE = (
+    os.getenv(
+        'AI_DOCTOR_INFERENCE_SERVICE',
+        'apps.ai_doctor.inference.TensorFlowPlantDiseaseService',
+    ).strip()
+    or 'apps.ai_doctor.inference.TensorFlowPlantDiseaseService'
+)
+AI_DOCTOR_MODEL_PATH = os.getenv(
+    'AI_DOCTOR_MODEL_PATH',
+    str(BASE_DIR / 'media' / 'ai-doctor' / 'models' / 'plant_disease_model_v2.keras'),
+).strip()
+AI_DOCTOR_LABELS_PATH = os.getenv(
+    'AI_DOCTOR_LABELS_PATH',
+    str(BASE_DIR / 'media' / 'ai-doctor' / 'models' / 'class_labels.json'),
+)
+
 SUPPORT_EMAIL = os.getenv('SUPPORT_EMAIL', 'support@agrinexis.com')
+FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:8001')
+# Email Configuration (Brevo SMTP)
+EMAIL_BACKEND = os.getenv(
+    'EMAIL_BACKEND',
+    'django.core.mail.backends.smtp.EmailBackend'
+)
+EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp-relay.brevo.com')
+EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
+EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True').lower() == 'true'
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', SUPPORT_EMAIL)
+
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -72,19 +105,27 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'core.wsgi.application'
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': os.getenv('DB_NAME', 'agrinexis'),
-        'USER': os.getenv('DB_USER', 'root'),
-        'PASSWORD': os.getenv('DB_PASSWORD', ''),
-        'HOST': os.getenv('DB_HOST', '127.0.0.1'),
-        'PORT': os.getenv('DB_PORT', '3306'),
-        'OPTIONS': {
-            'charset': 'utf8mb4',
-        },
+if os.getenv('DB_ENGINE', '').lower() == 'sqlite':
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': os.getenv('DB_NAME', 'agrinexis'),
+            'USER': os.getenv('DB_USER', 'root'),
+            'PASSWORD': os.getenv('DB_PASSWORD', ''),
+            'HOST': os.getenv('DB_HOST', '127.0.0.1'),
+            'PORT': os.getenv('DB_PORT', '3306'),
+            'OPTIONS': {
+                'charset': 'utf8mb4',
+            },
+        }
+    }
 
 AUTH_USER_MODEL = 'users.User'
 
