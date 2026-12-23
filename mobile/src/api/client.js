@@ -1,7 +1,12 @@
 import axios from 'axios'
 import Constants from 'expo-constants'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY } from '../constants/storage'
+import { DeviceEventEmitter } from 'react-native'
+import {
+  ACCESS_TOKEN_KEY,
+  AUTH_USER_KEY,
+  REFRESH_TOKEN_KEY,
+} from '../constants/storage'
 
 const API_BASE =
   process.env.EXPO_PUBLIC_API_BASE_URL ??
@@ -10,7 +15,6 @@ const API_BASE =
 
 export const api = axios.create({
   baseURL: API_BASE,
-  headers: { 'Content-Type': 'application/json' },
   timeout: 15000,
 })
 
@@ -63,17 +67,19 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const original = error.config
-    if (
-      error.response?.status === 401 &&
-      !original._retry &&
-      !original.skipAuth
-    ) {
-      original._retry = true
-      const newAccess = await refreshAccessToken()
-      if (newAccess) {
-        original.headers.Authorization = `Bearer ${newAccess}`
-        return api(original)
+    if (error.response?.status === 401 && original && !original.skipAuth) {
+      if (!original._retry) {
+        original._retry = true
+        const newAccess = await refreshAccessToken()
+        if (newAccess) {
+          original.headers.Authorization = `Bearer ${newAccess}`
+          return api(original)
+        }
       }
+
+      await clearTokens()
+      await AsyncStorage.removeItem(AUTH_USER_KEY)
+      DeviceEventEmitter.emit('agrinexis:session-expired')
     }
     return Promise.reject(error)
   },

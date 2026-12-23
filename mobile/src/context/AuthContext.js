@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { DeviceEventEmitter } from 'react-native'
 import * as authService from '../api/authService'
 
 const AuthContext = createContext(null)
@@ -20,6 +21,14 @@ export function AuthProvider({ children }) {
     return () => {
       cancelled = true
     }
+  }, [])
+
+  useEffect(() => {
+    const subscription = DeviceEventEmitter.addListener(
+      'agrinexis:session-expired',
+      () => setUser(null),
+    )
+    return () => subscription.remove()
   }, [])
 
   const login = useCallback(async (email, password) => {

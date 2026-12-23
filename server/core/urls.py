@@ -9,8 +9,12 @@ urlpatterns = [
     path('api/health/', include('apps.authentication.health_urls')),
     path('api/chat/', include('apps.chatbot.urls')),
     path('api/farms/', include('apps.farms.urls')),
-    path('api/ai-doctor/', include('apps.ai_doctor.urls')),
-]
 
+    path('api/community/', include('apps.community.urls')),
+
+    path('api/ai-doctor/', include('apps.ai_doctor.urls')),
+
+
+]
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -35,3 +35,6 @@ server/staticfiles/
 server/**/__pycache__/
 server/**/*.pyc
 *.py[cod]
+
+# Python virtual environment
+server/venv/

@@ -58,6 +58,21 @@ export function AuthProvider({ children }) {
     }
   }, [])
 
+  useEffect(() => {
+    function handleSessionExpired() {
+      setUser(null)
+      setIsLoading(false)
+      showSessionExpired()
+    }
+
+    window.addEventListener('agrinexis:session-expired', handleSessionExpired)
+    return () =>
+      window.removeEventListener(
+        'agrinexis:session-expired',
+        handleSessionExpired,
+      )
+  }, [])
+
   const login = useCallback(async (email, password) => {
     const mapped = await loginRequest(email, password)
     setUser(mapped)

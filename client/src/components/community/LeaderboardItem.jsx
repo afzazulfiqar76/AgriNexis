@@ -2,7 +2,7 @@ import { Trophy } from 'lucide-react'
 import { cn } from '@/utils/cn'
 import { TRANSITION_UI } from '@/constants/uiClasses'
 
-export function LeaderboardItem({ name, score, badgeClassName, isCurrentUser }) {
+export function LeaderboardItem({ rank, name, score, badgeClassName, isCurrentUser }) {
   return (
     <div
       className={cn(
@@ -15,15 +15,18 @@ export function LeaderboardItem({ name, score, badgeClassName, isCurrentUser }) 
     >
       <span
         className={cn(
-          'flex size-9 shrink-0 items-center justify-center rounded-lg',
+          'relative flex size-9 shrink-0 items-center justify-center rounded-lg',
           badgeClassName,
         )}
       >
-        <Trophy className="size-4" strokeWidth={2} aria-hidden="true" />
+        <span className="text-xs font-bold" aria-label={`Rank ${rank}`}>
+          {rank}
+        </span>
+        <Trophy className="absolute size-3 opacity-20" strokeWidth={2} aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1 text-sm font-semibold text-gray-900">{name}</span>
       <span className="rounded-lg bg-gray-100 px-2.5 py-1 text-sm font-bold text-gray-900">
-        {score}
+        {score} L
       </span>
     </div>
   )

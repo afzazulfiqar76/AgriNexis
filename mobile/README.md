@@ -33,6 +33,10 @@ Edit `.env` and set `EXPO_PUBLIC_API_BASE_URL` for your environment:
 | Physical device (same Wi‑Fi) | `http://<your-pc-lan-ip>:8003` |
 | Expo web | `http://localhost:8003` |
 
+Optionally set `EXPO_PUBLIC_WEB_BASE_URL` to a web client origin reachable by people
+opening shared Community post links. By default, mobile assumes the web client is
+available on the same host at port 8001 as the API on port 8003.
+
 With `CORS_ALLOW_ALL_ORIGINS=True` in `server/.env` (default), LAN Expo origins are allowed. API URL stays port **8003** (not 8002).
 
 ## Run
@@ -87,13 +91,14 @@ Seed admin (from server `.env`): use `ADMIN_EMAIL` / `ADMIN_PASSWORD` after `pyt
 - Unauthenticated: Login, Signup
 - Authenticated: bottom tabs (Home, AI Doctor, IoT, Community, Profile)
 - Stack: Dashboard, Notifications
-- **ADMIN** role: Profile → Admin Panel (dashboard + users, mock data until APIs exist)
+- **ADMIN** role: Profile → Admin Panel (Community moderation is API-backed; other admin modules may still use mock data)
+- Community posts, images, likes, comments, challenge contributions, and leaderboard use the shared Django API.
 
 ## Project layout
 
 ```
 src/
-  api/          # Django HTTP (auth only)
+  api/          # Django HTTP (auth, farms, chat, and Community)
   components/   # UI primitives
   constants/    # theme, auth, storage
   context/      # AuthContext
@@ -103,4 +108,4 @@ src/
   utils/
 ```
 
-Feature screens use mock data in `src/data/` until Django exposes matching endpoints.
+Other feature screens may still use mock data in `src/data/`; Community now uses `../server/apps/community/`.

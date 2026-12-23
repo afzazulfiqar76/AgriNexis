@@ -37,7 +37,11 @@ INSTALLED_APPS = [
     'apps.authentication',
     'apps.chatbot',
     'apps.farms',
+
+    'apps.community.apps.CommunityConfig',
+
     'apps.ai_doctor',
+
 ]
 
 AI_DOCTOR_INFERENCE_SERVICE = (
